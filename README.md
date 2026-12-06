@@ -1,51 +1,102 @@
-# Flutter Firebase App Distribution Automation
+# Flutter APK → Firebase App Distribution
 
-Build a signed Flutter release APK and upload it to Firebase App Distribution with one PowerShell command. Google Drive and rclone are no longer used.
+Build a signed Android release APK and send it to Firebase App Distribution with one PowerShell command. This tool is for **Windows and Flutter Android projects**.
 
-## One-time setup
+> **Already set up?** Open PowerShell in your Flutter project and run `fba build "Release notes"`.
 
-1. Install Flutter, Node.js/npm, and Firebase CLI. In PowerShell:
+## What it does
 
-   ```powershell
-   npm install -g firebase-tools
-   firebase login
-   firebase projects:list
-   ```
+`fba build` detects the configured Flutter project, increments the build number in `pubspec.yaml`, builds a release APK, and uploads it to Firebase App Distribution. Firebase sends invitations to the configured testers.
 
-2. In Firebase Console, create/register the Android app with the same package name as the Flutter app and enable App Distribution.
-3. Copy that Android app's Firebase App ID from Project settings > General > Your apps. It looks like `1:1234567890:android:abcdef123456`.
-4. Edit `config/projects.json`: for each Flutter project, set `FirebaseAppId`; set `Path` to its folder containing `pubspec.yaml`. Put the invitation email addresses in that project's `Testers` array. The array can be empty, but then the upload will not send invitations.
-5. Ensure the Android release build is signed with the intended release key. Firebase App Distribution accepts signed APKs; do not distribute a debug APK accidentally.
+The semantic version stays the same (`1.0.0+2` becomes `1.0.0+3`). The build number is incremented before building, so it remains incremented if the build or upload fails. The APK is saved at `build\app\outputs\flutter-apk\app-release.apk`.
 
-## Run
+## Requirements
 
-Open PowerShell anywhere inside a registered Flutter project:
+- Windows with PowerShell
+- Flutter and Android build tools installed; `flutter doctor` should report a working Android toolchain
+- Node.js/npm and Firebase CLI (`firebase` available on `PATH`)
+- A Firebase project with the Android app registered and App Distribution enabled
+- Android release signing configured in your Flutter project
+
+## Install and configure
+
+### 1. Install Firebase CLI and sign in
+
+Install [Node.js](https://nodejs.org/), then run in PowerShell:
 
 ```powershell
-fba build "Added login feature"
+npm install -g firebase-tools
+firebase login
+firebase projects:list
 ```
 
-The command increments the `+buildNumber` in that project's `pubspec.yaml` (for example, `1.0.0+2` becomes `1.0.0+3`), builds `flutter build apk --release`, and uploads the fresh APK. The semantic version (`1.0.0`) is unchanged. The message is used as Firebase release notes; no message or an empty message produces a timestamped note. The configured tester email addresses receive invitations. The build number increments before the build, so it remains incremented even if a later build or upload step fails.
+Install Flutter and Android tools using the [Flutter Windows setup guide](https://docs.flutter.dev/get-started/install/windows). Check the setup with `flutter doctor`.
 
-To install `fba` as a PowerShell profile command, run once from this folder:
+### 2. Register your Android app with Firebase
+
+In the [Firebase Console](https://console.firebase.google.com/), select or create a project, register the Android app using the exact application ID from your Flutter project, and enable App Distribution. Copy the app's **Firebase App ID** from **Project settings → General → Your apps**. It looks like `1:123456789012:android:abc123def456`.
+
+### 3. Add your Flutter project to the config
+
+Edit `config/projects.json`. Add one entry per app and replace the sample values with your own:
+
+```json
+{
+  "Projects": [
+    {
+      "Name": "My Flutter App",
+      "Path": "C:\\Users\\me\\source\\my_flutter_app",
+      "FirebaseAppId": "1:123456789012:android:abc123def456",
+      "Testers": ["tester@example.com"]
+    }
+  ]
+}
+```
+
+`Path` must point to the Flutter project root—the folder containing `pubspec.yaml`. Escape Windows path separators as `\\`. Use an empty list (`"Testers": []`) to upload without sending tester invitations. Do not put passwords or service account keys in this file.
+
+### 4. Install the `fba` command
+
+From the BuildAutomation folder, run:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-Restart PowerShell, `cd` into your Flutter project, then use `fba build "Release notes"`. `fba build` and `fba build ""` both use a timestamped release note.
+Restart PowerShell after installation. The command is added to the profile for the PowerShell version you used; if you use PowerShell 7, run the installer from `pwsh` instead.
 
-You can also invoke the script without installing the profile function:
+## Build and distribute
+
+In PowerShell, change to your Flutter project folder (or one of its subfolders) and run:
 
 ```powershell
-C:\Users\hp\Desktop\BuildAutomation\firebasebuild.ps1 "Release notes"
+cd "C:\path\to\your\flutter_project"
+fba build "Added login and fixed profile screen"
 ```
 
-Firebase CLI authentication uses the account from `firebase login`. When expired, run `firebase login` again. For CI, use a service account with the Firebase App Distribution Admin role and Application Default Credentials.
+The quoted text becomes the release notes. If omitted, a timestamped note is used:
+
+```powershell
+fba build
+```
+
+To build a local APK without uploading it, run `apkbuild.ps1` from a configured Flutter project:
+
+```powershell
+& "C:\path\to\BuildAutomation\apkbuild.ps1" "Local build check"
+```
 
 ## Troubleshooting
 
-- `FirebaseAppId` error: copy the exact Android Firebase App ID into the matching project entry.
-- App not found or permission denied: confirm the app ID, Firebase project, and signed-in account access.
-- No tester receives the invite: configure the project's `Testers` email array in `config/projects.json`; verify spelling and that testers accepted Firebase's invitation.
-- Signing/build failure: configure the Flutter Android release signing and rerun `flutter build apk --release` manually to inspect Gradle output.
+| Problem | Try this |
+| --- | --- |
+| Project is not registered | Add its Flutter root folder to `config/projects.json`; run the command inside that folder tree. |
+| `firebase` is not found | Install Firebase CLI, reopen PowerShell, and check `firebase --version`. |
+| Login or permission error | Run `firebase login` and confirm the signed-in account can distribute to the Firebase project. |
+| Release build fails | Run `flutter doctor`, then `flutter build apk --release` in the app folder to inspect the Android signing or Gradle error. |
+| Tester did not get an invite | Check the `Testers` list, the Firebase invitation status, and the tester's email address. |
+| `fba` is not recognized | Run `install.ps1` again in the same PowerShell version and restart that shell. Windows PowerShell and PowerShell 7 use separate profiles. |
+
+Build logs are written to `logs/automation.log`. Review them before sharing because they can contain local paths and error details.
+
+For the full setup walkthrough, Firebase signing details, tester instructions, and more troubleshooting, see the [User Guide](USER_GUIDE.md).
