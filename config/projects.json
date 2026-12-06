@@ -1,0 +1,22 @@
+{
+  "Projects": [
+    {
+      "Name": "Rydmi Passenger",
+      "Path": "C:\\Users\\hp\\Desktop\\Rydme\\rydmi-mobile-apps\\passanger_app",
+      "FirebaseAppId": "1:697496035919:android:7f3f41dabf76a6fac0c03a",
+      "Testers": []
+    },
+    {
+      "Name": "Rydmi Driver",
+      "Path": "C:\\Users\\hp\\Desktop\\Rydme\\rydmi-mobile-apps\\driver_app",
+      "FirebaseAppId": "1:697496035919:android:18b91e304790a45ac0c03a",
+      "Testers": ["jahidulislam542860@gmail.com","jahiduljeesan@gmail.com"]
+    },
+    {
+      "Name": "EMI App",
+      "Path": "C:\\TrustbazarEmi_retailer_app",
+      "FirebaseAppId": "1:YOUR_PROJECT_NUMBER:android:YOUR_APP_ID",
+      "Testers": []
+    }
+  ]
+}

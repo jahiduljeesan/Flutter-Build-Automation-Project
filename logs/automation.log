@@ -1,0 +1,6 @@
+﻿2026-11-25 21:43:50Z firebasebuild failed: The property 'DriveFolder' cannot be found on this object. Verify that the property exists.
+2026-11-25 21:51:33Z firebasebuild failed: The property 'Type' cannot be found on this object. Verify that the property exists.
+2026-11-25 21:54:34Z firebasebuild failed: Firebase upload failed with exit code 1. Run 'firebase login' and verify App Distribution access.
+2026-11-26 00:09:24Z firebasebuild failed: Could not find exactly one plain version entry like "version: 1.0.0+2" in pubspec.yaml. Fix its format before building.
+2026-11-26 00:16:13Z firebasebuild failed: Firebase upload failed with exit code 1. Run 'firebase login' and verify App Distribution access.
+2026-11-26 00:24:06Z firebasebuild failed: Firebase distribution failed with exit code 1. The release may already have uploaded, but testers were not granted access. Check that Groups in config\projects.json contains the exact Firebase group alias (not its display name), that the App Distribution app is onboarded, and that this account can distribute releases. For direct invitations, use the Testers email list.
